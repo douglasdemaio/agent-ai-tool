@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-29T20:40:34.247508842Z",
+  "checkedAt": "2026-12-01T02:31:36.914190335Z",
   "endpoints": {
     "mcp-registry https://registry.modelcontextprotocol.io/v0.1/servers": {
       "url": "https://registry.modelcontextprotocol.io/v0.1/servers",
@@ -9,7 +9,7 @@
         0,
         0
       ],
-      "response_ms": 53
+      "response_ms": 12
     },
     "models-dev https://models.dev/api.json": {
       "url": "https://models.dev/api.json",
@@ -19,7 +19,7 @@
         0,
         0
       ],
-      "response_ms": 173
+      "response_ms": 248
     },
     "openrouter https://openrouter.ai/api/v1/models": {
       "url": "https://openrouter.ai/api/v1/models",
@@ -50,7 +50,7 @@
         0,
         0
       ],
-      "response_ms": 185
+      "response_ms": 118
     }
   }
 }
