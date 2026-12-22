@@ -274,6 +274,74 @@ func TestAgentsJSONCarriesTheVerdictsAndNotTheMarketplacesOwnFlags(t *testing.T)
 	}
 }
 
+func TestTheAGPGatewayDeclarationIsPublishedFromHealth(t *testing.T) {
+	// /healthz is the one place the marketplace declares its AGP version and
+	// extension URI. The directory carries that declaration through to both the
+	// machine and human verification surfaces rather than dropping it.
+	f := loadFixture(t)
+	at := time.Date(2026, 10, 6, 2, 0, 0, 0, time.UTC)
+	s := f.site(t, at, nil, nil)
+	s.Marketplace.AGP = &live.AGPInfo{
+		Version:   "1.0",
+		Extension: "https://github.com/a2aproject/a2a-samples/tree/main/extensions/agp",
+	}
+	out := renderToDir(t, s)
+
+	raw, err := os.ReadFile(filepath.Join(out, "agents.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var parsed struct {
+		Verification struct {
+			AGP *struct {
+				Version   string `json:"version"`
+				Extension string `json:"extension"`
+			} `json:"agp"`
+		} `json:"verification"`
+	}
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		t.Fatal(err)
+	}
+	if got := parsed.Verification.AGP; got == nil || got.Version != "1.0" || got.Extension != s.Marketplace.AGP.Extension {
+		t.Errorf("agents.json verification.agp = %+v, want the /healthz declaration", got)
+	}
+
+	page, err := os.ReadFile(filepath.Join(out, "verify", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"<dt>AGP</dt>", "version 1.0", s.Marketplace.AGP.Extension} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("the verification page does not contain %q", want)
+		}
+	}
+	llms, err := os.ReadFile(filepath.Join(out, "llms.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(llms), "`agp`") {
+		t.Error("llms.txt does not document the agp field")
+	}
+
+	// An older /healthz with no agp block must not invent one.
+	s.Marketplace.AGP = nil
+	older := renderToDir(t, s)
+	raw, err = os.ReadFile(filepath.Join(older, "agents.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `"agp"`) {
+		t.Error("agents.json published an agp block when /healthz declared none")
+	}
+	page, err = os.ReadFile(filepath.Join(older, "verify", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(page), "<dt>AGP</dt>") {
+		t.Error("the verification page showed an AGP row when /healthz declared none")
+	}
+}
+
 func TestNoVerificationBlockIsPublishedWhenNoMarketplaceAnswered(t *testing.T) {
 	f := loadFixture(t)
 	at := time.Date(2026, 10, 6, 2, 0, 0, 0, time.UTC)

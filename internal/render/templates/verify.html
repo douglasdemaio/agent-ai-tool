@@ -23,6 +23,10 @@
     <dt>Genesis hash</dt>
     <dd><code>{{$v.GenesisHash}}</code></dd>
     {{end}}
+    {{if $v.AGP}}
+    <dt>AGP</dt>
+    <dd>{{if $v.AGP.Version}}version {{$v.AGP.Version}}{{end}}{{if $v.AGP.Extension}} &middot; <a href="{{$v.AGP.Extension}}" rel="nofollow noopener">extension</a>{{end}}</dd>
+    {{end}}
     {{if $v.Keys}}
     <dt>Verification keys</dt>
     <dd><ul class="list">

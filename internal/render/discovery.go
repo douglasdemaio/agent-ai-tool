@@ -210,10 +210,18 @@ type jsonVerification struct {
 	Status      string              `json:"status,omitempty"`
 	GenesisHash string              `json:"genesis_hash,omitempty"`
 	Sandbox     bool                `json:"sandbox,omitempty"`
+	AGP         *jsonAGP            `json:"agp,omitempty"`
 	FetchedAt   string              `json:"fetched_at,omitempty"`
 	FromCache   bool                `json:"from_cache,omitempty"`
 	Summary     string              `json:"summary"`
 	Agents      []jsonVerifiedAgent `json:"agents"`
+}
+
+// jsonAGP keeps the extension's own field names so an agent reading both
+// agents.json and /healthz does not have to translate between two vocabularies.
+type jsonAGP struct {
+	Version   string `json:"version,omitempty"`
+	Extension string `json:"extension,omitempty"`
 }
 
 type jsonVerifiedAgent struct {
@@ -243,6 +251,9 @@ func (v verification) json() jsonVerification {
 		FromCache:        v.FromCache,
 		Summary:          v.Summary(),
 		Agents:           make([]jsonVerifiedAgent, 0, len(v.Agents)),
+	}
+	if v.AGP != nil {
+		out.AGP = &jsonAGP{Version: v.AGP.Version, Extension: v.AGP.Extension}
 	}
 	if !v.FetchedAt.IsZero() {
 		out.FetchedAt = v.FetchedAt.UTC().Format(time.RFC3339)
@@ -388,7 +399,9 @@ func (s Site) llms(views []entryView) string {
 	b.WriteString("`verification_keys` is the ordered keyring, current first, that receipts\n")
 	b.WriteString("are checked against, `marketplace_key` is the current key, and `version`,\n")
 	b.WriteString("`status` and `genesis_hash` are drawn from /healthz by this build rather\n")
-	b.WriteString("than copied from a file.\n\n")
+	b.WriteString("than copied from a file. When the marketplace advertises its Agent Gateway\n")
+	b.WriteString("Protocol extension, `agp` carries its `version` and `extension` URI from\n")
+	b.WriteString("the same /healthz response.\n\n")
 	b.WriteString("Per entry:\n\n")
 	b.WriteString("- `status` — `up` when a check inside the last 48 hours found no complaint,\n")
 	b.WriteString("  `down` when one found the endpoint dead, `unknown` when nothing has been\n")
