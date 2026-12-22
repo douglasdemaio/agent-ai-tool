@@ -471,6 +471,27 @@ func TestHealthIsRefusedWithoutAVerificationKey(t *testing.T) {
 	}
 }
 
+func TestHealthDecodesTheAGPGatewayDeclaration(t *testing.T) {
+	body := []byte(`{"status":"ok","verificationKey":"abc","agp":{"version":"1.0","extension":"https://example.test/agp"}}`)
+	if err := ValidateHealth(body); err != nil {
+		t.Fatalf("a health response with agp was refused: %v", err)
+	}
+	var health Health
+	if err := json.Unmarshal(body, &health); err != nil {
+		t.Fatal(err)
+	}
+	if health.AGP == nil || health.AGP.Version != "1.0" || health.AGP.Extension != "https://example.test/agp" {
+		t.Errorf("AGP = %+v, want version 1.0 and the extension URI", health.AGP)
+	}
+	var older Health
+	if err := json.Unmarshal([]byte(`{"status":"ok","verificationKey":"abc"}`), &older); err != nil {
+		t.Fatal(err)
+	}
+	if older.AGP != nil {
+		t.Errorf("an older /healthz with no agp decoded as %+v", older.AGP)
+	}
+}
+
 func TestACardRegisteredBeforeTheMarketplaceSignedIsNotReportedAsUnsigned(t *testing.T) {
 	// The production marketplace had signed cards for about an hour when this was
 	// written. Every one of its six existing agents had registered before that,
