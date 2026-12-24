@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T23:16:49.784974982Z",
+  "checkedAt": "2026-12-24T06:20:48.35119235Z",
   "endpoints": {
     "mcp-registry https://registry.modelcontextprotocol.io/v0.1/servers": {
       "url": "https://registry.modelcontextprotocol.io/v0.1/servers",
@@ -9,7 +9,7 @@
         0,
         0
       ],
-      "response_ms": 25
+      "response_ms": 31
     },
     "models-dev https://models.dev/api.json": {
       "url": "https://models.dev/api.json",
@@ -19,7 +19,7 @@
         0,
         0
       ],
-      "response_ms": 121
+      "response_ms": 233
     },
     "openrouter https://openrouter.ai/api/v1/models": {
       "url": "https://openrouter.ai/api/v1/models",
@@ -29,7 +29,7 @@
         0,
         0
       ],
-      "response_ms": 54
+      "response_ms": 24
     },
     "vtessera https://vtessera-mcp.fly.dev/mcp": {
       "url": "https://vtessera-mcp.fly.dev/mcp",
@@ -50,7 +50,7 @@
         0,
         0
       ],
-      "response_ms": 156
+      "response_ms": 98
     }
   }
 }
