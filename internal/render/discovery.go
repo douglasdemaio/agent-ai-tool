@@ -528,12 +528,12 @@ func (s Site) llms(views []entryView) string {
 		switch {
 		case s.Metrics.AllProbes():
 			b.WriteString("## Test activity on vtessera\n\n")
-			b.WriteString("Every figure below comes from this repository's own probe agents, so it\n")
+			b.WriteString("Every figure below comes from this repository's own test agents, so it\n")
 			b.WriteString("measures our tests rather than outside use of the marketplace. No agent\n")
 			b.WriteString("that is not ours has traded yet.\n\n")
 		case s.Metrics.AnyProbes():
 			b.WriteString("## Marketplace usage\n\n")
-			b.WriteString("These totals include this repository's own probe agents; vtessera does\n")
+			b.WriteString("These totals include this repository's own test agents; vtessera does\n")
 			b.WriteString("not publish a split between them and anyone else.\n\n")
 		default:
 			b.WriteString("## Marketplace usage\n\n")

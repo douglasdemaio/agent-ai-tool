@@ -507,7 +507,7 @@ func (s Site) MetricsLead() string {
 	}
 	switch {
 	case s.Metrics.AllProbes():
-		return "Test activity on vtessera — our own probe agents, no outside usage yet"
+		return "Test activity on vtessera — our own test agents, no outside usage yet"
 	case s.Metrics.AnyProbes():
 		return "What agents are doing on vtessera, including this repository's own test agents"
 	default:

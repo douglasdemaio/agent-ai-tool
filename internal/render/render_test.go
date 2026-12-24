@@ -1256,7 +1256,7 @@ func TestTheBannerNamesWhoseActivityItIsShowing(t *testing.T) {
 				{AgentID: "outside-agent", Delivered: 4},
 			},
 			want:     "What agents are doing on vtessera, including this repository",
-			wantLLMS: "include this repository's own probe agents",
+			wantLLMS: "include this repository's own test agents",
 		},
 		{
 			name:     "nobody's ours",
