@@ -62,13 +62,36 @@ func TestTheTradesPageExistsEvenWithNoMarketplaceAnswer(t *testing.T) {
 	}
 }
 
+func TestAReceiptDoesNotClaimTheWorkWasDeliveredWell(t *testing.T) {
+	receipts, kid, _ := signedReceipt(t, "1000000")
+	s := site(t, entry("outside", "A real service."))
+	s.Marketplace = &live.Health{VerificationKey: kid}
+	s.Metrics = &live.MetricsResponse{
+		Totals: live.Totals{Delivered: 9},
+		Agents: []live.AgentUsage{{AgentID: "outside", Delivered: 9}},
+	}
+	s.Receipts = receipts
+	out := renderTo(t, s)
+
+	caveat := "does not prove the quality or delivery of the work"
+	for _, page := range []string{"index.html", "outside/index.html", "trades/index.html"} {
+		if body := read(t, out, page); !strings.Contains(body, caveat) {
+			t.Errorf("%s does not state the receipt caveat", page)
+		}
+	}
+	llms := strings.Join(strings.Fields(read(t, out, "llms.txt")), " ")
+	if !strings.Contains(llms, caveat) {
+		t.Error("llms.txt does not state the receipt caveat")
+	}
+}
+
 func TestTheTradesPageSaysSoWhenTheListingIsEmpty(t *testing.T) {
 	s := site(t)
 	s.Marketplace = &live.Health{VerificationKey: "aKey"}
 	s.Receipts = &live.ReceiptsResponse{}
 	page := read(t, renderTo(t, s), "trades/index.html")
-	if !strings.Contains(page, "no delivered trades yet") {
-		t.Error("an empty listing should say no trade has settled rather than render an empty table")
+	if !strings.Contains(page, "no recorded or settled trades yet") {
+		t.Error("an empty listing should say no trade has been recorded or settled rather than render an empty table")
 	}
 }
 

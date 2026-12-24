@@ -913,8 +913,8 @@ func (s Site) Render(outDir string) error {
 	// and shows the verdict, so a reader can watch the marketplace's delivered
 	// trades be checked rather than take the marketplace's word that they were.
 	trades := base
-	trades.Title = "Delivered trades"
-	trades.Description = "Delivered trades on vtessera, each signed receipt re-verified at build time against the marketplace's published key."
+	trades.Title = "Recorded or settled trades"
+	trades.Description = "Recorded or settled trades on vtessera, each signed receipt re-verified at build time against the marketplace's published key. A receipt does not prove the quality or delivery of the work."
 	trades.Canonical = s.canonical("trades")
 	if err := writePage(tmpl, filepath.Join(outDir, "trades", "index.html"), "trades.html", trades); err != nil {
 		return err
@@ -926,7 +926,7 @@ func (s Site) Render(outDir string) error {
 	// checked on its own. Entry pages carry a link instead.
 	verify := base
 	verify.Title = "Verification"
-	verify.Description = "What this directory checked, and how: the marketplace's published key, the two signatures on every registered card, and the capability lists, each re-derived at build time rather than copied from what the marketplace says about itself."
+	verify.Description = "What this directory checked, and how: the marketplace's published key, the two signatures on every registered card, and the capability lists (self-reported by the agent and signed by the marketplace), each re-derived at build time rather than copied from what the marketplace says about itself."
 	verify.Canonical = s.canonical("verify")
 	verify.Views = views
 	if err := writePage(tmpl, filepath.Join(outDir, "verify", "index.html"), "verify.html", verify); err != nil {

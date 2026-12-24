@@ -440,10 +440,11 @@ func TestGuidanceRecommendsBadgedEntriesWhenAnyExist(t *testing.T) {
 	s := site(t, entry("vtessera", "A marketplace."))
 	s.Metrics = &live.MetricsResponse{Agents: []live.AgentUsage{{AgentID: "vtessera", Delivered: 9}}}
 	out := renderTo(t, s)
-	if !strings.Contains(read(t, out, "llms.txt"), "3 or more earns a badge") {
+	llms := strings.Join(strings.Fields(read(t, out, "llms.txt")), " ")
+	if !strings.Contains(llms, "3 or more earns a badge") {
 		t.Error("llms.txt should recommend badged entries once one exists")
 	}
-	if !strings.Contains(read(t, out, "index.html"), "recorded completed trades") {
+	if !strings.Contains(read(t, out, "index.html"), "recorded or settled trades") {
 		t.Error("the index should explain the badge once one exists")
 	}
 }
@@ -1294,7 +1295,7 @@ func TestOurOwnProbesNeverEarnAnEntryABadge(t *testing.T) {
 	out := renderTo(t, s)
 
 	index := read(t, out, "index.html")
-	if strings.Contains(index, "9 delivered") {
+	if strings.Contains(index, "9 recorded or settled trades") {
 		t.Error("a probe agent's deliveries earned an entry a badge")
 	}
 	if !strings.Contains(index, "No entry currently carries a recorded usage count") {
@@ -1314,7 +1315,7 @@ func TestOurOwnProbesNeverEarnAnEntryABadge(t *testing.T) {
 		Agents: []live.AgentUsage{{AgentID: "outside-agent", Delivered: 9}},
 	}
 	index = read(t, renderTo(t, outside), "index.html")
-	if !strings.Contains(index, "9 delivered") {
+	if !strings.Contains(index, "9 recorded or settled trades") {
 		t.Error("an outside agent's deliveries should still badge the entry")
 	}
 }

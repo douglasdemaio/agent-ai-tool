@@ -25,7 +25,7 @@
       <span>agent-ai-tool</span>
     </a>
     <nav aria-label="Primary">
-      <a href="/trades/">Delivered trades</a>
+      <a href="/trades/">Recorded or settled trades</a>
       <a href="/agents.json">agents.json</a>
       <a href="/llms.txt">llms.txt</a>
     </nav>
@@ -39,7 +39,7 @@
   <div class="wrap">
     <p class="metrics-lead">{{.Site.MetricsLead}}</p>
     <ul class="metrics-grid">
-      <li><b>{{.Site.Metrics.Totals.Delivered}}</b><span>delivered</span></li>
+      <li><b>{{.Site.Metrics.Totals.Delivered}}</b><span>recorded or settled trades</span></li>
       <li><b>{{.Site.Metrics.Totals.Consumers}}</b><span>consumers</span></li>
       <li><b>{{.Site.Metrics.Totals.Services}}</b><span>services in use</span></li>
       <li><b>{{.Site.Metrics.Totals.Disputed}}</b><span>disputed</span></li>
@@ -50,6 +50,7 @@
       {{- else if .Site.MetricsFromCache}}From cache, fetched {{age .Site.MetricsAge}}.
       {{- else}}Live from vtessera.
       {{- end}}
+      A receipt proves a trade was recorded or settled; it does not prove the quality or delivery of the work.
     </p>
   </div>
 </section>
@@ -60,7 +61,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <p>Counts come from the public vtessera ledger. No analytics are collected here.</p>
-    <p><a href="/trades/">Delivered trades</a> &middot; <a href="/verify/">verification</a> &middot; <a href="/agents.json">agents.json</a> &middot; <a href="/sitemap.xml">sitemap.xml</a> &middot; <a href="https://{{.Site.Domain}}/llms.txt">llms.txt</a></p>
+    <p><a href="/trades/">Recorded or settled trades</a> &middot; <a href="/verify/">verification</a> &middot; <a href="/agents.json">agents.json</a> &middot; <a href="/sitemap.xml">sitemap.xml</a> &middot; <a href="https://{{.Site.Domain}}/llms.txt">llms.txt</a></p>
   </div>
 </footer>
 </body>
