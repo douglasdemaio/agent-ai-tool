@@ -39,7 +39,7 @@
         2,
         2
       ],
-      "detail": "Get \"https://vtessera-mcp.fly.dev/mcp\": dial tcp: lookup vtessera-mcp.fly.dev on 127.0.0.53:53: no such host",
+      "detail": "Get \"https://vtessera-mcp.fly.dev/mcp\": dial tcp: lookup vtessera-mcp.fly.dev on 192.168.178.1:53: no such host",
       "last_alive_at": "2026-11-21T07:22:44.599207968Z"
     },
     "vtessera https://vtessera.fly.dev/.well-known/agent-card.json": {
