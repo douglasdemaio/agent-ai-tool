@@ -256,7 +256,7 @@ func TestEndToEndWithLiveServiceRendersTheBannerAndAgents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"summarizer", "translator", "9 delivered"} {
+	for _, want := range []string{"summarizer", "translator", "9 recorded or settled trades"} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("vtessera page missing %q", want)
 		}

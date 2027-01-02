@@ -220,6 +220,41 @@ func TestAPassedProbeIsOnlyPublishedAsVerifiedOnceItsSignatureChecksOut(t *testi
 	}
 }
 
+func TestACapabilityListVerdictSaysItIsSelfReportedAndSignedByTheMarketplace(t *testing.T) {
+	f := loadFixture(t)
+	at := time.Date(2026, 10, 6, 2, 0, 0, 0, time.UTC)
+	reports := &live.AgentReportsResponse{Agents: []live.AgentReport{{
+		AgentID: f.Agent.ID, Attestation: f.Attestation, Probe: &f.Probe,
+	}}}
+	out := renderToDir(t, f.site(t, at, nil, reports))
+
+	page := read(t, out, "verify/index.html")
+	if !strings.Contains(page, "self-reported by the agent and signed by the marketplace") {
+		t.Error("the verification page does not say the capability list is self-reported")
+	}
+	for _, falseClaim := range []string{"verified and passing", "verified and failing"} {
+		if strings.Contains(page, falseClaim) {
+			t.Errorf("the verification page still claims %q", falseClaim)
+		}
+	}
+
+	raw := read(t, out, "agents.json")
+	var parsed struct {
+		Verification struct {
+			CapabilityListBasis string `json:"capability_list_basis"`
+		} `json:"verification"`
+	}
+	if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(parsed.Verification.CapabilityListBasis, "self-reported by the agent and signed by the marketplace") {
+		t.Error("agents.json does not say what capability_list means")
+	}
+	if llms := read(t, out, "llms.txt"); !strings.Contains(llms, "self-reported by the agent and signed by the marketplace") {
+		t.Error("llms.txt does not say what capability-list results mean")
+	}
+}
+
 func TestAgentsJSONCarriesTheVerdictsAndNotTheMarketplacesOwnFlags(t *testing.T) {
 	f := loadFixture(t)
 	at := time.Date(2026, 10, 6, 2, 0, 0, 0, time.UTC)

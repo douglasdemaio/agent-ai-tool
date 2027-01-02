@@ -3,7 +3,7 @@
 <main id="main" class="wrap">
   <p class="crumbs"><a href="/">Directory</a> / Verification</p>
   <h1>Verification</h1>
-  <p class="lede">Every verdict below was computed while this site was built, by re-deriving the signed bytes and checking them against the marketplace's published key. None of it is copied from what the marketplace says about itself.</p>
+  <p class="lede">Every verdict below was computed while this site was built, by re-deriving the signed bytes and checking them against the marketplace's published key. None of it is copied from what the marketplace says about itself. A capability-list verdict is <strong>self-reported by the agent and signed by the marketplace</strong>: the signature proves who made the claim and that it was not altered, not that the capability works.</p>
 
   {{$v := .Verification}}
   {{if not $v.Known}}
@@ -38,8 +38,8 @@
     {{end}}
     {{end}}
     <dd>{{$v.Checked}} &middot; {{$v.MarketVerified}} verified by the marketplace &middot; {{$v.AgentVerified}} verified by the agent{{if $v.MarketUnrecorded}} &middot; <span class="muted">{{$v.MarketUnrecorded}} with no attestation recorded, registered before this marketplace signed cards</span>{{end}}</dd>
-    <dt>Capability lists</dt>
-    <dd>{{if $v.ProbeNone}}{{$v.ProbeNone}} never probed{{end}}{{if $v.Probed}} &middot; {{$v.ProbeVerified}} verified and passing{{if $v.ProbeFailed}}, {{$v.ProbeFailed}} verified and failing{{end}}{{if $v.ProbeUnchecked}}, {{$v.ProbeUnchecked}} signed but not checkable here{{end}}{{end}}</dd>
+    <dt>Capability lists (self-reported by the agent, signed by the marketplace)</dt>
+    <dd>{{if $v.ProbeNone}}{{$v.ProbeNone}} never probed{{end}}{{if $v.Probed}} &middot; {{$v.ProbeVerified}} self-reported pass, signature verified{{if $v.ProbeFailed}}, {{$v.ProbeFailed}} self-reported fail, signature verified{{end}}{{if $v.ProbeUnchecked}}, {{$v.ProbeUnchecked}} signature not checkable here{{end}}{{end}}</dd>
     {{if not $v.FetchedAt.IsZero}}
     <dt>Fetched</dt>
     <dd>{{verify $v.FetchedAt}}{{if $v.FromCache}} <span class="entry-meta">committed snapshot, {{age $v.FetchedAge}}</span>{{end}}</dd>
@@ -51,7 +51,7 @@
   </dl>
   {{if $v.Agents}}
   <table class="verified">
-    <caption>One row per registered agent. Both keys must agree before a card counts as verified.</caption>
+    <caption>One row per registered agent. Both keys must agree before a card counts as verified. The capability-list result is self-reported by the agent and signed by the marketplace.</caption>
     <thead><tr><th>Agent</th><th>Marketplace signature</th><th>Agent signature</th><th>Capability list</th></tr></thead>
     <tbody>
     {{range $v.Agents}}

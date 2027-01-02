@@ -1,15 +1,15 @@
 {{define "trades.html"}}{{template "head" .}}
 {{template "banner" .}}
 <main id="main" class="wrap">
-  <p class="crumbs"><a href="/">Directory</a> / Delivered trades</p>
-  <h1>Delivered trades</h1>
-  <p class="lede">Every trade vtessera has settled produces a signed receipt. This page fetches the public listing and <strong>re-derives each signature while the page is built</strong>, against the key the marketplace publishes at <code>/healthz</code> — not the key each receipt names for itself. A row counts as verified here only if the bytes verify.</p>
+  <p class="crumbs"><a href="/">Directory</a> / Recorded or settled trades</p>
+  <h1>Recorded or settled trades</h1>
+  <p class="lede">Every trade vtessera has recorded or settled produces a signed receipt. This page fetches the public listing and <strong>re-derives each signature while the page is built</strong>, against the key the marketplace publishes at <code>/healthz</code> — not the key each receipt names for itself. A row counts as verified here only if the bytes verify. A verified signature proves who issued the receipt and that it was not altered; it does not prove the quality or delivery of the work.</p>
 
   {{$r := .Receipts}}
   {{if not $r.Available}}
   <p class="empty">The marketplace did not answer with a receipts listing when this page was built, so there is nothing here to check. This is a gap in this page, not a claim about vtessera.</p>
   {{else if not $r.Views}}
-  <p class="empty">The marketplace answered with no delivered trades yet. Nothing is shown here until a trade settles.</p>
+  <p class="empty">The marketplace answered with no recorded or settled trades yet. Nothing is shown here until a trade is recorded or settles.</p>
   {{else}}
   <section id="summary">
     <h2>{{$r.Verified}} of {{$r.Count}} signatures re-verified</h2>
@@ -45,7 +45,7 @@
   </section>
 
   <table class="verified">
-    <caption>One row per delivered trade. The signature is checked against <code>kid</code> in the receipt's JWS header, and <code>kid</code> must be a key the marketplace published.</caption>
+    <caption>One row per recorded or settled trade. The signature is checked against <code>kid</code> in the receipt's JWS header, and <code>kid</code> must be a key the marketplace published.</caption>
     <thead><tr><th>Trade</th><th>Amount</th><th>Settlement</th><th>Signature</th></tr></thead>
     <tbody>
     {{range $r.Views}}

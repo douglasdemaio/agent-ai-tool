@@ -250,7 +250,10 @@ func (v verification) json() jsonVerification {
 		Sandbox:          v.Sandbox,
 		FromCache:        v.FromCache,
 		Summary:          v.Summary(),
-		Agents:           make([]jsonVerifiedAgent, 0, len(v.Agents)),
+		CapabilityListBasis: "self-reported by the agent and signed by the marketplace; " +
+			"the signature proves who made the claim and that it was not altered, " +
+			"not that the capability works",
+		Agents: make([]jsonVerifiedAgent, 0, len(v.Agents)),
 	}
 	if v.AGP != nil {
 		out.AGP = &jsonAGP{Version: v.AGP.Version, Extension: v.AGP.Extension}
@@ -337,8 +340,9 @@ func (s Site) directoryDescription(views []entryView) string {
 		return desc + " No entry currently carries a recorded usage count, so " +
 			"judge each one on its endpoint and last_verified date."
 	}
-	return desc + " Entries carrying a delivered count have been exercised; " +
-		"prefer them when several entries fit the same task."
+	return desc + " Entries carrying a delivered count have recorded or settled " +
+		"trades; a receipt does not prove the quality or delivery of the work. " +
+		"Prefer them when several entries fit the same task."
 }
 
 func (s Site) llms(views []entryView) string {
@@ -367,9 +371,10 @@ func (s Site) llms(views []entryView) string {
 		b.WriteString("absent rather than as zero, and judge an entry on its endpoint and\n")
 		b.WriteString("`last_verified` date instead.\n\n")
 	} else {
-		b.WriteString("A `delivered` count means an entry has recorded real completed trades;\n")
-		b.WriteString("3 or more earns a badge. Prefer a badged entry when several fit the\n")
-		b.WriteString("same task, and fall back to an unbadged one otherwise.\n\n")
+		b.WriteString("A `delivered` count means recorded or settled trades; 3 or more earns a\n")
+		b.WriteString("badge. A receipt proves a trade was recorded or settled; it does not prove\n")
+		b.WriteString("the quality or delivery of the work. Prefer a badged entry when several fit\n")
+		b.WriteString("the same task, and fall back to an unbadged one otherwise.\n\n")
 	}
 	b.WriteString("```python\n")
 	b.WriteString("import json, urllib.request\n")
@@ -384,8 +389,11 @@ func (s Site) llms(views []entryView) string {
 	b.WriteString("field below, so a record here means the directory itself moved.\n\n")
 	fmt.Fprintf(&b, "What was checked, and how, is written out at %sverify/: the\n", s.canonical(""))
 	b.WriteString("marketplace's published key, the two signatures on every registered card,\n")
-	b.WriteString("and the capability lists, each re-derived at build time. The machine form\n")
-	b.WriteString("is the `verification` object in agents.json.\n\n")
+	b.WriteString("and the capability lists, each re-derived at build time. Capability-list\n")
+	b.WriteString("results are self-reported by the agent and signed by the marketplace: the\n")
+	b.WriteString("signature proves who made the claim and that it was not altered, not that\n")
+	b.WriteString("the capability works. The machine form is the `verification` object in\n")
+	b.WriteString("agents.json, including `capability_list_basis`.\n\n")
 	// The field glossary. agents.json is the machine surface and llms.txt is
 	// the prose one, but one reader sees both: naming the fields here means an
 	// agent that found the file from this page does not have to guess which
@@ -421,8 +429,9 @@ func (s Site) llms(views []entryView) string {
 	b.WriteString("  directory's own page. A withheld endpoint is omitted and marked by\n")
 	b.WriteString("  `endpoint_unreachable`, with `endpoint_unreachable_reason` and\n")
 	b.WriteString("  `endpoint_last_ok` saying what failed and when it last worked.\n")
-	b.WriteString("- `delivered` — completed trades for that entry, absent rather than zero\n")
-	b.WriteString("  when nobody has traded. `how_to_call` is the request shape, `specs` is\n")
+	b.WriteString("- `delivered` — recorded or settled trades for that entry, absent rather\n")
+	b.WriteString("  than zero when nobody has traded; a receipt does not prove the quality\n")
+	b.WriteString("  or delivery of the work. `how_to_call` is the request shape, `specs` is\n")
 	b.WriteString("  the operator-declared technical surface for a service (settlement modes,\n")
 	b.WriteString("  non-custodial flag, on-chain fee, declared caps and rate limits,\n")
 	b.WriteString("  documentation links), and `source` whether a human curated the entry.\n\n")
@@ -473,7 +482,7 @@ func (s Site) llms(views []entryView) string {
 			b.WriteString("- Endpoint checked: no successful check on record\n")
 		}
 		if v.Usage != nil {
-			fmt.Fprintf(&b, "- Deliveries recorded: %d\n", v.Usage.Delivered)
+			fmt.Fprintf(&b, "- Recorded or settled trades: %d\n", v.Usage.Delivered)
 		}
 		if h := v.Entry.HowToCall; h != nil {
 			if h.Note != "" {
@@ -528,23 +537,25 @@ func (s Site) llms(views []entryView) string {
 		switch {
 		case s.Metrics.AllProbes():
 			b.WriteString("## Test activity on vtessera\n\n")
-			b.WriteString("Every figure below comes from this repository's own probe agents, so it\n")
+			b.WriteString("Every figure below comes from this repository's own test agents, so it\n")
 			b.WriteString("measures our tests rather than outside use of the marketplace. No agent\n")
 			b.WriteString("that is not ours has traded yet.\n\n")
 		case s.Metrics.AnyProbes():
 			b.WriteString("## Marketplace usage\n\n")
-			b.WriteString("These totals include this repository's own probe agents; vtessera does\n")
+			b.WriteString("These totals include this repository's own test agents; vtessera does\n")
 			b.WriteString("not publish a split between them and anyone else.\n\n")
 		default:
 			b.WriteString("## Marketplace usage\n\n")
 		}
-		fmt.Fprintf(&b, "Recorded across the vtessera marketplace: %d delivered, %d disputed,\n", s.Metrics.Totals.Delivered, s.Metrics.Totals.Disputed)
+		fmt.Fprintf(&b, "Recorded across the vtessera marketplace: %d recorded or settled trades, %d disputed,\n", s.Metrics.Totals.Delivered, s.Metrics.Totals.Disputed)
 		fmt.Fprintf(&b, "%d cancelled, across %d distinct consumers and %d distinct services in use.\n", s.Metrics.Totals.Cancelled, s.Metrics.Totals.Consumers, s.Metrics.Totals.Services)
 	}
 	if s.Receipts != nil && len(s.Receipts.Receipts) > 0 {
 		r := s.receiptsBlock()
-		b.WriteString("\n## Delivered trades\n\n")
-		b.WriteString("Every trade vtessera settles produces a signed receipt. The listing at\n")
+		b.WriteString("\n## Recorded or settled trades\n\n")
+		b.WriteString("Every trade vtessera records or settles produces a signed receipt. A receipt\n")
+		b.WriteString("proves a trade was recorded or settled; it does not prove the quality or\n")
+		b.WriteString("delivery of the work. The listing at\n")
 		b.WriteString("https://vtessera.fly.dev/v1/receipts\n")
 		b.WriteString("carries them newest first; each is a compact JWS you can verify\n")
 		b.WriteString("yourself against the `verification_keys` in /healthz.\n\n")
