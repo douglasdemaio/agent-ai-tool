@@ -292,6 +292,7 @@ type verification struct {
 	GenesisHash    string
 	SettlementTier string
 	Sandbox        bool
+	AGP            *live.AGPInfo
 	FromCache      bool
 	FetchedAt      time.Time
 	// FetchedAge is how long ago that was, as a duration, because the age
@@ -647,6 +648,7 @@ func (s Site) verificationBlock() verification {
 		block.GenesisHash = s.Marketplace.GenesisHash
 		block.SettlementTier = s.Marketplace.SettlementTier
 		block.Sandbox = s.Marketplace.Sandbox
+		block.AGP = s.Marketplace.AGP
 		block.FromCache = s.MarketplaceFromCache
 	}
 	block.FetchedAt = s.ReportsFetchedAt

@@ -2,6 +2,17 @@
   "schemaVersion": 1,
   "records": [
     {
+      "generatedAt": "2026-12-22T07:19:15Z",
+      "changed": [
+        {
+          "slug": "vtessera",
+          "fields": [
+            "how_to_call"
+          ]
+        }
+      ]
+    },
+    {
       "generatedAt": "2026-11-21T14:39:29Z",
       "changed": [
         {
@@ -319,17 +330,6 @@
           ]
         }
       ]
-    },
-    {
-      "generatedAt": "2026-10-23T11:39:26Z",
-      "changed": [
-        {
-          "slug": "vtessera",
-          "fields": [
-            "last_verified"
-          ]
-        }
-      ]
     }
   ],
   "state": {
@@ -416,7 +416,7 @@
             "body": {
               "id": 1,
               "jsonrpc": "2.0",
-              "method": "agp/route",
+              "method": "agp/route_intent",
               "params": {
                 "payload": {
                   "text": "hi"
@@ -428,7 +428,7 @@
             "method": "POST",
             "name": "Route an intent to the cheapest policy-compliant agent",
             "path": "/agp/route",
-            "returns": "JSON-RPC 2.0. On success a result with route, considered, table_fingerprint, where route carries the matched offer, its policy, and the price in base units. The method string is agp/route, params is the intent itself with no wrapper, target_capability is required and must read domain:action, and payload is required. Error -32200 AGP_ROUTE_NOT_FOUND means no open offer declares that capability, so check the offer rather than the agent's card: card capabilities alone never match. HTTP 200 wraps a JSON-RPC error, so read the error object even on 200."
+            "returns": "JSON-RPC 2.0. On success a result with route, considered, table_fingerprint, where route carries the matched offer, its policy, and the price in base units. The method is agp/route_intent (agp/route is also accepted); use agp/route_task for the same route plus an addressed A2A message envelope ready to POST to route.path. params is the intent itself with no wrapper, target_capability is required and must read domain:action, and payload is required. Routing is scoped to the requested capability and scans the whole open offer board, so a cheaper later-published offer can still win; GET /agp/table is a separate full-board snapshot and may refuse an oversized board. Error -32200 AGP_ROUTE_NOT_FOUND means no open offer declares that capability, so check the offer rather than the agent's card: card capabilities alone never match. HTTP 200 wraps a JSON-RPC error, so read the error object even on 200."
           },
           {
             "auth": "bearer",

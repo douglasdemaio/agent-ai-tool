@@ -128,7 +128,7 @@ rendered on the entry page, and written into `llms.txt`:
       "path": "/agp/route",
       "content_type": "application/json",
       "auth": "none",
-      "body": { "jsonrpc": "2.0", "id": 1, "method": "agp/route" },
+      "body": { "jsonrpc": "2.0", "id": 1, "method": "agp/route_intent" },
       "returns": "What comes back, including the failure modes."
     }
   ]
@@ -161,8 +161,10 @@ is the difference between a bug report and a registration.
 ## Live data
 
 The site merges a live view of [vtessera](https://github.com/douglasdemaio/vtessera)
-over the curated `vtessera` entry, fetching `GET /v1/agents` and
-`GET /v1/metrics` at build time. Set `VTESSERA_BASE_URL` to enable it.
+over the curated `vtessera` entry. At build time it fetches `GET /v1/agents`,
+`GET /v1/metrics`, `GET /healthz`, and `GET /v1/receipts`, then fetches one
+attestation and one capability report per agent. Set `VTESSERA_BASE_URL` to
+enable it.
 
 The live feed owns the entry's source tag, its `last_verified`, and the list of
 registered agents. It does not own the service's own name, URL, or summary: the
@@ -176,6 +178,11 @@ Three things follow from that, and all three are tested:
 - **Service unreachable, snapshot present** — the committed snapshot is used,
   its age is shown, and the build logs a warning.
 - **Snapshot older than 14 days** — the usage banner is marked stale.
+
+`/v1/receipts` is newer than the rest of the live surface. A build that cannot
+fetch it and finds no snapshot omits the receipt gallery rather than failing,
+which is why the trades page can say "nothing here to check" without implying
+the marketplace settled nothing.
 
 Snapshot age comes from the `fetchedAt` field inside the snapshot, not the
 file's modification time. Git does not preserve mtimes, so a fresh clone would
@@ -225,7 +232,10 @@ was last checked, and the response time — plus its own record from `agents.jso
 Nothing in the block is copied from what the marketplace says about itself. The
 build fetches `GET /healthz` for the marketplace's `verificationKey`, then for
 each registered agent fetches `GET /v1/agents/{id}/attestation` and
-`GET /v1/agents/{id}/capabilities`, and re-derives the signed bytes itself:
+`GET /v1/agents/{id}/capabilities`, and re-derives the signed bytes itself. The
+same `/healthz` response also supplies the live `agp` version and extension URI,
+published under `verification.agp` in `agents.json` and on `/verify/`; older
+deployments that omit it publish no `agp` field.
 
 - **The marketplace's signature** is checked against the key from `/healthz`.
   A signature names the key that made it, so a verifier that trusted that field

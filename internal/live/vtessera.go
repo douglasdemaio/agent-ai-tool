@@ -62,6 +62,17 @@ type Health struct {
 	GenesisHash      string   `json:"genesisHash,omitempty"`
 	SettlementTier   string   `json:"settlementTier,omitempty"`
 	Sandbox          bool     `json:"sandbox,omitempty"`
+	// AGP names the Agent Gateway Protocol extension this deployment serves.
+	// It is nil on a /healthz from before the marketplace advertised it, so a
+	// reader can tell "not declared" from "declared with no version".
+	AGP *AGPInfo `json:"agp,omitempty"`
+}
+
+// AGPInfo is the marketplace's own declaration of its AGP gateway contract,
+// drawn from /healthz rather than transcribed into the curated entry.
+type AGPInfo struct {
+	Version   string `json:"version,omitempty"`
+	Extension string `json:"extension,omitempty"`
 }
 
 func ValidateHealth(body []byte) error {
